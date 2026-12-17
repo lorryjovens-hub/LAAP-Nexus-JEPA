@@ -25,3 +25,10 @@ See [architecture](docs/v0.4-architecture.md) and [research results](research/v0
     python -m nexus.demo --steps 100 --out runs/demo
 
 V0.4 provides trainable RGB/waveform/token adapters, residual bridge ablations, Gaussian mixture rollouts, temporal expert/intent heads, proposal-only runtime and consent-gated metadata receipts. These are synthetic CPU research components; no real device execution, native foundation model, or production safety claim.
+
+## V0.5 — Predictive Transformer
+
+    python -m nexus.v05 --out runs/v05 --steps 180
+    python -m nexus.v05 --out runs/control --no-history --fixed
+
+See [architecture and NPZ contract](docs/v0.5-architecture.md) and [results](research/v0.5/FINDINGS.md). Joint causal latent prediction, next-state discrete labels, inverse action, adaptive loss scaling and split conformal calibration; no pretrained weights bundled.
