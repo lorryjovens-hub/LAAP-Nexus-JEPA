@@ -1,0 +1,24 @@
+{
+  "steps": 100,
+  "train_trajectories": 128,
+  "test_trajectories": 32,
+  "state_r2": 0.43153148889541626,
+  "heldout_latent_nll": -1.2090922594070435,
+  "coarse_latent_mse": 0.04615076258778572,
+  "router_mean": [
+    0.3335443139076233,
+    0.326430082321167,
+    0.3400256037712097
+  ],
+  "proposal": {
+    "body_id": "sim",
+    "model_id": "v0.4-synthetic",
+    "status": "proposed",
+    "expert": "action",
+    "candidate_index": 2,
+    "expected_cost": 0.07875681668519974,
+    "uncertainty": 0.039145682007074356,
+    "reason": "requires external authorization"
+  },
+  "note": "Synthetic media, uncalibrated illustrative threshold; no action executed."
+}

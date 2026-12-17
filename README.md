@@ -15,3 +15,13 @@ Four variants compare a shared state with a learned representation/dynamics brid
 The split-space bridge is a negative result under the current protocol. Keep the shared model as the reference. No claim of official SADL/SIGReg reproduction, real multimodal training, or AGI. See research/v0.3/FINDINGS.md.
 
 This public repository must contain no credentials, private data, or unlicensed model weights.
+
+## V0.4 — Predictive cognitive engine
+
+See [architecture](docs/v0.4-architecture.md) and [research results](research/v0.4/FINDINGS.md).
+
+    python -m nexus.bridge --out runs/bridge
+    python -m nexus.probability --out runs/probability
+    python -m nexus.demo --steps 100 --out runs/demo
+
+V0.4 provides trainable RGB/waveform/token adapters, residual bridge ablations, Gaussian mixture rollouts, temporal expert/intent heads, proposal-only runtime and consent-gated metadata receipts. These are synthetic CPU research components; no real device execution, native foundation model, or production safety claim.
