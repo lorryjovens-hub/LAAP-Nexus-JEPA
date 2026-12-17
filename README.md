@@ -32,3 +32,11 @@ V0.4 provides trainable RGB/waveform/token adapters, residual bridge ablations, 
     python -m nexus.v05 --out runs/control --no-history --fixed
 
 See [architecture and NPZ contract](docs/v0.5-architecture.md) and [results](research/v0.5/FINDINGS.md). Joint causal latent prediction, next-state discrete labels, inverse action, adaptive loss scaling and split conformal calibration; no pretrained weights bundled.
+
+## V0.6 — Cognitive memory and mathematical goal-value research
+
+    python -m nexus.v06 --out runs/v06
+    python -m nexus.v05 --fixed --surgery --out runs/surgery
+    python -m nexus.mug /path/to/local/catalog.json --out runs/mug-candidates.json
+
+See [architecture](docs/v0.6-architecture.md) and [findings](research/v0.6/FINDINGS.md). Synthetic memory and exact arithmetic search, fixed-order gradient surgery, candidate-only MUG manifest. No real Lean trace training, private data export or unified AGI claim.

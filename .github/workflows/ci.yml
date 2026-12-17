@@ -19,3 +19,5 @@ jobs:
       - run: python -m nexus.probability --steps 2 --head-steps 2 --seeds 0 --worlds 2026 --out runs/prob-ci
       - run: python -m nexus.demo --steps 2 --out runs/demo-ci
       - run: python -m nexus.v05 --steps 2 --out runs/v05-ci
+      - run: python -m nexus.v06 --seeds 0 --memory-steps 2 --value-steps 2 --out runs/v06-ci
+      - run: python -m nexus.v05 --steps 2 --fixed --surgery --out runs/surgery-ci
