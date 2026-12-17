@@ -15,3 +15,6 @@ jobs:
       - run: python -m pytest -q
       - run: python -m nexus.cli train --steps 5 --out runs/ci
       - run: python -m nexus.rdo --steps 2 --seeds 0 --worlds 2026 --out runs/rdo-ci
+      - run: python -m nexus.bridge --steps 2 --seeds 0 --worlds 2026 --out runs/bridge-ci
+      - run: python -m nexus.probability --steps 2 --head-steps 2 --seeds 0 --worlds 2026 --out runs/prob-ci
+      - run: python -m nexus.demo --steps 2 --out runs/demo-ci
