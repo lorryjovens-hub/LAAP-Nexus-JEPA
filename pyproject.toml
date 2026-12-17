@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "laap-nexus-jepa"
+version = "0.3.0"
+description = "Research baseline for action-conditioned multimodal latent dynamics"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.2,<3", "numpy>=1.24,<3"]
+[project.optional-dependencies]
+dev = ["pytest>=7,<10"]
+[project.scripts]
+nexus-jepa = "nexus.cli:main"
+[tool.setuptools.packages.find]
+include = ["nexus*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

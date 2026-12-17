@@ -1,0 +1,1 @@
+{"steps":300,"horizon":8,"obs_dims":[16,12,10],"latent_dim":8,"target":"online","regularizer":"both","dropout":0.25}
