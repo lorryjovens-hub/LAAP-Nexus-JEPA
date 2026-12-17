@@ -46,3 +46,9 @@ See [architecture](docs/v0.6-architecture.md) and [findings](research/v0.6/FINDI
     python -m nexus.v07 --out runs/v07
 
 See [architecture](docs/v0.7-architecture.md) and [findings](research/v0.7/FINDINGS.md). Explicit finite operator IR, locally checked cost-partitioned A* certificates, signed-permutation sensor calibration, candidate proof dependency DAG validation. These are classical mathematical mechanisms in a synthetic research fixture, not new mathematical theorems, formal Lean proof audits or general cross-body control.
+
+## V0.8 — Memory-conditioned neural-symbolic dynamics
+
+    python -m nexus.v08 --out runs/v08
+
+See [architecture](docs/v0.8-architecture.md) and [findings](research/v0.8/FINDINGS.md). Joint Transformer/GRU free-rollout prediction with known operator residual ablations and a strict external replay boundary; synthetic observations only, no actual Lean proof verification.
