@@ -5,6 +5,7 @@ import json
 import torch
 from torch import nn
 from torch.nn import functional as F
+from .potential import project,violations
 
 ACTIONS = ('inc', 'dec', 'double', 'halve')
 
@@ -82,4 +83,9 @@ def experiment(seed,steps=400,budget=24):
     model.eval();results={};tasks=[(s,t) for t in test for s in range(0,64,4) if s!=t];oracle={t:distances(t) for t in test}
     for name,scorer in [('fifo',lambda s,t:[0]*len(s)),('local_distance',lambda s,t:[abs(x-t) for x in s]),('learned_value',model.rank),('oracle',lambda s,t:[oracle[t][x] for x in s])]:
         rows=[search(s,t,scorer,budget) for s,t in tasks];results[name]={'solved':sum(r['solved'] for r in rows),'tasks':len(rows),'mean_checks':sum(r['checks'] for r in rows)/len(rows)}
-    return {'seed':seed,'steps':steps,'budget':budget,'train_goals':train,'test_goals':test,'results':results}
+    edges=[[y for a in ACTIONS if (y:=step(x,a)) is not None] for x in range(64)]
+    cert=[]
+    for goal in test:
+        raw=[max(0,round(x)) for x in model.rank(list(range(64)),goal)];q,checks=project(edges,goal,raw)
+        cert.append(dict(goal=goal,raw_violations=violations(edges,goal,raw),projected_violations=violations(edges,goal,q),raw_overestimates=sum(v>oracle[goal][i] for i,v in enumerate(raw)),projected_overestimates=sum(v>oracle[goal][i] for i,v in enumerate(q)),relaxation_checks=checks))
+    return {'seed':seed,'steps':steps,'budget':budget,'train_goals':train,'test_goals':test,'results':results,'certificates':cert}

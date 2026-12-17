@@ -35,3 +35,12 @@ def test_catalog_manifest():
     c=dict(source_commit='a'*40,source_repository='https://example.org/math',families=[dict(id='001',title='Tensor invariance',discipline='Algebra',lean_docs=['proof'])],manuscripts=[dict(family_id='001',title='Tensor proof',status='verified')])
     r=manifest(c);f=r['families'][0];assert set(f['tags'])=={'contraction','invariance'} and f['lean_links']==1 and not f['training_allowed'] and f['split']==family_split('001')
     with pytest.raises(ValueError):manifest({**c,'manuscripts':[dict(family_id='002',title='unknown')]})
+
+def test_exact_potential():
+    from nexus.potential import project,violations
+    from nexus.science import step,ACTIONS
+    edges=[[y for a in ACTIONS if (y:=step(x,a)) is not None] for x in range(64)]
+    for g in [0,19,63]:
+        raw=[100]*64;q,checks=project(edges,g,raw);d=distances(g)
+        assert violations(edges,g,q)==0 and q==[d[x] for x in range(64)] and checks>0
+    with pytest.raises(ValueError):project([[1],[]],1,[1.2,0])
