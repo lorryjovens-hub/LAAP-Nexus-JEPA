@@ -21,3 +21,4 @@ jobs:
       - run: python -m nexus.v05 --steps 2 --out runs/v05-ci
       - run: python -m nexus.v06 --seeds 0 --memory-steps 2 --value-steps 2 --out runs/v06-ci
       - run: python -m nexus.v05 --steps 2 --fixed --surgery --out runs/surgery-ci
+      - run: python -m nexus.v07 --seeds 0 --steps 2 --tasks 2 --budget 30 --out runs/v07-ci
