@@ -1,0 +1,83 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "planning": [
+    {
+      "coupled": false,
+      "method": "zero",
+      "tasks": 60,
+      "solved": 0,
+      "checks": 180000,
+      "precompute_checks": 0,
+      "audit_table_entries": 0
+    },
+    {
+      "coupled": false,
+      "method": "uniform",
+      "tasks": 60,
+      "solved": 60,
+      "checks": 7116,
+      "precompute_checks": 4968,
+      "audit_table_entries": 5184
+    },
+    {
+      "coupled": false,
+      "method": "portfolio",
+      "tasks": 60,
+      "solved": 60,
+      "checks": 7116,
+      "precompute_checks": 14904,
+      "audit_table_entries": 15552
+    },
+    {
+      "coupled": true,
+      "method": "zero",
+      "tasks": 60,
+      "solved": 2,
+      "checks": 179005,
+      "precompute_checks": 0,
+      "audit_table_entries": 0
+    },
+    {
+      "coupled": true,
+      "method": "uniform",
+      "tasks": 60,
+      "solved": 16,
+      "checks": 150408,
+      "precompute_checks": 5400,
+      "audit_table_entries": 5616
+    },
+    {
+      "coupled": true,
+      "method": "portfolio",
+      "tasks": 60,
+      "solved": 31,
+      "checks": 111310,
+      "precompute_checks": 16200,
+      "audit_table_entries": 16848
+    }
+  ],
+  "invariance": [
+    {
+      "canonical": false,
+      "parameters": 976,
+      "unseen_frame": {
+        "state_r2": -1.3099663058916728,
+        "next_state_r2": -0.09708104530970256,
+        "paired_latent_mse": 0.17757385472456613
+      }
+    },
+    {
+      "canonical": true,
+      "parameters": 976,
+      "unseen_frame": {
+        "state_r2": 0.999224066734314,
+        "next_state_r2": 0.9908191164334615,
+        "paired_latent_mse": 0.0
+      }
+    }
+  ]
+}

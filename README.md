@@ -40,3 +40,9 @@ See [architecture and NPZ contract](docs/v0.5-architecture.md) and [results](res
     python -m nexus.mug /path/to/local/catalog.json --out runs/mug-candidates.json
 
 See [architecture](docs/v0.6-architecture.md) and [findings](research/v0.6/FINDINGS.md). Synthetic memory and exact arithmetic search, fixed-order gradient surgery, candidate-only MUG manifest. No real Lean trace training, private data export or unified AGI claim.
+
+## V0.7 — Mathematical mechanism compiler
+
+    python -m nexus.v07 --out runs/v07
+
+See [architecture](docs/v0.7-architecture.md) and [findings](research/v0.7/FINDINGS.md). Explicit finite operator IR, locally checked cost-partitioned A* certificates, signed-permutation sensor calibration, candidate proof dependency DAG validation. These are classical mathematical mechanisms in a synthetic research fixture, not new mathematical theorems, formal Lean proof audits or general cross-body control.
