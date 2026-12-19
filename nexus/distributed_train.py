@@ -30,6 +30,7 @@ class DistributedObjective(nn.Module):
         gate=self.model.nano.shared_gate
         if gate.ndim!=0: raise ValueError("unexpected gate shape")
         self.model.nano.shared_gate=nn.Parameter(gate.detach().reshape(1).clone())
+        self.model.nano.moe.static_gradients=True
         if any(p.ndim==0 for p in self.parameters()):
             raise ValueError("unexpected scalar parameter")
     def forward(self,sets,ids,device,math_batch=None):
