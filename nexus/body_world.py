@@ -11,6 +11,8 @@ class BodyNexus(SelfNexus):
         self.body_observation=nn.Linear(2,width)
         self.body_state=nn.GRUCell(width,width)
         self.body_head=nn.Linear(width,2)
+    def body_context(self,h):
+        return h
     def body_forecast(self,obs,actions,body,capabilities):
         # obs [B,T,2], actions [B,T,8], body [B,T], capabilities [B,4,4]
         b,t,_=obs.shape
@@ -27,7 +29,7 @@ class BodyNexus(SelfNexus):
             z=self.body_observation(obs[:,i])+self.body_encoder(cap)
             h=self.body_state(z,old)
             states=states.scatter(1,idx.expand(-1,1,self.nano.width),h[:,None])
-            p=self.nano.rollout(h,actions[:,i:i+1],obs.new_ones(b,1,1))[:,0]
+            p=self.nano.rollout(self.body_context(h),actions[:,i:i+1],obs.new_ones(b,1,1))[:,0]
             outputs.append(self.body_head(p))
         return torch.stack(outputs,1),states
 
