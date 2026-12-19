@@ -12,11 +12,13 @@ from .body_world import fixture as body_fixture
 def batches(seed,n):
     return data(seed,n),synthetic(seed+1,n),experience_fixture(seed+2,n),body_fixture(seed+3,n)
 
-def task_objectives(m,sets,ids,device):
+def task_objectives(m,sets,ids,device,math_batch=None):
     replay,snap,exp,body=sets
     def select(values):
         return tuple(x[ids].to(device) for x in values)
-    core,details=m.task_losses(*unpack(select(replay.tensors)))
+    media,desktop,math,cognition=unpack(select(replay.tensors))
+    if math_batch is not None: math=tuple(v.to(device) for v in math_batch)
+    core,details=m.task_losses(media,desktop,math,cognition)
     x,dt=(v.to(device) for v in (torch.stack([snap[i][0] for i in ids]),torch.stack([snap[i][1] for i in ids])))
     d,y,v=select(exp)
     p=m.self_logits(d,y,v)
