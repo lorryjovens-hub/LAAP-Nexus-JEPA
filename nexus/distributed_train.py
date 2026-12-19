@@ -49,7 +49,7 @@ def shard_model(root,mesh,bf16=False,activation_checkpointing=False):
             if activation_checkpointing:
                 block=checkpoint_wrapper(block)
                 stack.blocks[i]=block
-            fully_shard(block,mesh=mesh,mp_policy=policy,reshard_after_forward=False)
+            fully_shard(block,mesh=mesh,mp_policy=policy,reshard_after_forward=True)
             groups+=1
     # Root owns media/EMA pairs and remaining recurrent/decoder parameters.
     fully_shard(root,mesh=mesh,mp_policy=policy,reshard_after_forward=False)
