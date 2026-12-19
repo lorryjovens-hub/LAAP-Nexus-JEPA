@@ -73,3 +73,7 @@ See [architecture](docs/v0.10-architecture.md). Durable per-agent event replay, 
     python -m nexus.omni_train --out runs/omni --steps 150 --seed 0
 
 See [architecture and training plan](docs/v0.11-omni-training.md). Joint synthetic image, waveform, token and sensor encoders; causal recurrent state; EMA latent target; action-conditioned dynamics; modality heads and history/action ablations. No pretrained foundation model or real device/media integration yet.
+
+## V0.12–V0.17 research slices
+
+Native media, bounded predictive transformer, abstract desktop dynamics, exact affine math dynamics, sparse cognitive routing and Nexus Nano joint training. See `docs/v0.12-native-media.md` through `docs/v0.17-nano.md`. V0.17 shares recurrent, attention, sparse experts and transition weights across synthetic media, desktop and math. Run `python -m nexus.nano_train --out runs/nano --steps 100`. These are research prototypes, not a pretrained foundation model.
