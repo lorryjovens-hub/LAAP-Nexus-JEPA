@@ -37,6 +37,7 @@ def run(out,steps=100,width=64,seed=0,backend="native",device="cpu",batch_size=8
     train=DataLoader(data(seed+10,128),batch_size=batch_size,shuffle=True,generator=g,drop_last=True)
     if acc:
         m,opt,train=acc.prepare(m,opt,train)
+    if len(train)==0: raise ValueError("no training batches per rank; reduce world size or batch size")
     raw=acc.unwrap_model(m) if acc else m
     main=not acc or acc.is_main_process
     out=Path(out)
@@ -62,7 +63,10 @@ def run(out,steps=100,width=64,seed=0,backend="native",device="cpu",batch_size=8
         if bad.item(): raise FloatingPointError("nonfinite loss")
         opt.zero_grad()
         if acc:
-            acc.backward(loss);acc.clip_grad_norm_(m.parameters(),5)
+            acc.backward(loss)
+            norm=acc.clip_grad_norm_(m.parameters(),5)
+            if acc.reduce((~torch.isfinite(norm)).to(torch.int32),reduction="sum").item():
+                raise FloatingPointError("nonfinite gradient norm")
         else:
             loss.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
         opt.step()
