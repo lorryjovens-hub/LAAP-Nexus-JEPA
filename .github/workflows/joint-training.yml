@@ -24,10 +24,13 @@ jobs:
       - run: python -m nexus.joint_train --backend accelerate --device cpu --width 64 --steps 50 --out runs/joint-ci
       - run: python -m pytest -q tests/test_fabric.py
       - run: python -m nexus.fabric_train --steps 50 --out runs/fabric-ci
+      - run: python -m pytest -q tests/test_self_memory.py
+      - run: python -m nexus.self_train --steps 100 --out runs/self-ci
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-joint-cpu
           path: |
             runs/joint-ci/
             runs/fabric-ci/
+            runs/self-ci/
           retention-days: 14
