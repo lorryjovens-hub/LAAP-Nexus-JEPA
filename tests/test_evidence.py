@@ -55,3 +55,24 @@ def test_train(tmp_path):
     r=run(root,tmp_path/"out",steps=2,width=16,depth=1,shared_depth=1,batch_size=2)
     assert r["after"]["evidence_math"]["states"]==r["manifest"]["eval_states"]
     assert (tmp_path/"out"/"evidence.pt").exists()
+
+def test_math_override(tmp_path):
+    from nexus.continual import VerifiedMicro
+    from nexus.evidence_train import replay
+    from nexus.trajectory import fixture,validate_split
+    from nexus.micro_train import task_objectives
+    torch.set_num_threads(1);torch.manual_seed(1)
+    model=VerifiedMicro(16,1,1)
+    root=demo_bundle(tmp_path/"data",4)
+    train_math,eval_math,_=load_bundle(root)
+    cog,_=validate_split(fixture(11,4),fixture(12,4))
+    sets=replay(13,cog)
+    ids=torch.arange(4)
+    a,_=task_objectives(model,sets,ids,"cpu",tuple(x[:4] for x in train_math))
+    b,_=task_objectives(model,sets,ids,"cpu",tuple(x[:4] for x in eval_math))
+    assert not torch.isclose(a[2],b[2])
+    for i in (0,1,3,4,5,6):
+        torch.testing.assert_close(a[i],b[i])
+    a[2].backward()
+    assert model.nano.symbol_readout.weight.grad is not None
+    assert model.nano.transition.weight_ih.grad is not None
