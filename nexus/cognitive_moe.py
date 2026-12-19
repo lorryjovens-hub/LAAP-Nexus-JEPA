@@ -8,6 +8,8 @@ class CognitiveMoE(nn.Module):
         super().__init__()
         if experts<2 or not 0<=threshold<=1: raise ValueError("invalid router configuration")
         self.threshold=threshold
+        # FSDP2 root group requires identical gradient participation per rank.
+        self.static_gradients=False
         self.router=nn.Linear(width+2,experts)
         self.experts=nn.ModuleList(nn.Sequential(nn.Linear(width,width*2),nn.GELU(),nn.Linear(width*2,width)) for _ in range(experts))
         self.base=nn.Linear(width,width)
@@ -30,6 +32,11 @@ class CognitiveMoE(nn.Module):
             counts.append(len(rows))
             if len(rows):
                 out=out.index_add(0,rows,expert(h[rows])*weights[rows,slots,None])
+            elif self.static_gradients and torch.is_grad_enabled():
+                # No expert forward: establish a zero-valued autograd edge for
+                # every inactive parameter. AdamW may still decay idle experts.
+                anchor=sum(p.reshape(-1)[0].float()*0 for p in expert.parameters())
+                out=out+anchor.to(out.dtype)
         load=F.one_hot(ids,len(self.experts)).to(h.dtype)*active[...,None]
         frequency=load.sum((0,1))/active.sum()
         balance=len(self.experts)*(frequency.detach()*probs.mean(0)).sum()
