@@ -1,0 +1,29 @@
+name: Joint training smoke
+on:
+  pull_request:
+    paths:
+      - 'nexus/**'
+      - 'tests/test_neural_bus.py'
+      - 'pyproject.toml'
+      - '.github/workflows/joint-training.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-joint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[dev,train]"
+      - run: python -m pytest -q tests/test_neural_bus.py
+      - run: python -m nexus.joint_train --backend accelerate --device cpu --width 64 --steps 50 --out runs/joint-ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-joint-cpu
+          path: runs/joint-ci/
+          retention-days: 14
