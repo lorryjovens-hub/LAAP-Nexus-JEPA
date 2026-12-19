@@ -52,3 +52,9 @@ See [architecture](docs/v0.7-architecture.md) and [findings](research/v0.7/FINDI
     python -m nexus.v08 --out runs/v08
 
 See [architecture](docs/v0.8-architecture.md) and [findings](research/v0.8/FINDINGS.md). Joint Transformer/GRU free-rollout prediction with known operator residual ablations and a strict external replay boundary; synthetic observations only, no actual Lean proof verification.
+
+## V0.9 — Bounded mathematical operator discovery
+
+    python -m nexus.v09 --out runs/v09
+
+See [architecture](docs/v0.9-architecture.md) and [findings](research/v0.9/FINDINGS.md). Finite polynomial operator search, independent validation selection, exact sufficient interval certificates; synthetic scalar dynamics only. No pretrained weights, real Lean traces or autonomous production updates.
