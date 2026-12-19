@@ -58,3 +58,9 @@ See [architecture](docs/v0.8-architecture.md) and [findings](research/v0.8/FINDI
     python -m nexus.v09 --out runs/v09
 
 See [architecture](docs/v0.9-architecture.md) and [findings](research/v0.9/FINDINGS.md). Finite polynomial operator search, independent validation selection, exact sufficient interval certificates; synthetic scalar dynamics only. No pretrained weights, real Lean traces or autonomous production updates.
+
+## V1.0 — CC-JEPA continuous cognition research slice
+
+    python -m nexus.v10 --steps 180 --out runs/v10
+
+See [architecture](docs/v1.0-architecture.md) and [findings](research/v1.0/FINDINGS.md). Persistent feature fusion, anchored action consequences, paired-intervention ablations, simulator feedback control and state snapshots. Synthetic research prototype only.

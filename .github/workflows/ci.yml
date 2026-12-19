@@ -24,3 +24,4 @@ jobs:
       - run: python -m nexus.v07 --seeds 0 --steps 2 --tasks 2 --budget 30 --out runs/v07-ci
       - run: python -m nexus.v08 --steps 2 --seeds 0 --out runs/v08-ci
       - run: python -m nexus.v09 --seeds 0 --points 32 --out runs/v09-ci
+      - run: python -m nexus.v10 --steps 2 --seeds 0 --out runs/v10-ci
