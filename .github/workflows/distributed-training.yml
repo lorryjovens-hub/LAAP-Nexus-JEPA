@@ -24,6 +24,8 @@ jobs:
       - run: torchrun --standalone --nproc-per-node=2 -m nexus.distributed_train --width 16 --depth 1 --shared-depth 1 --steps 2 --out runs/fsdp-ci
       - run: torchrun --standalone --nproc-per-node=2 -m nexus.distributed_train --width 16 --depth 1 --shared-depth 1 --steps 3 --resume --out runs/fsdp-ci
       - run: torchrun --standalone --nproc-per-node=2 -m nexus.distributed_train --width 16 --depth 1 --shared-depth 1 --steps 1 --activation-checkpointing --out runs/fsdp-ac-ci
+      - run: torchrun --standalone --nproc-per-node=2 -m nexus.distributed_train --width 16 --depth 1 --shared-depth 1 --steps 3 --out runs/fsdp-reference
+      - run: python -m nexus.checkpoint_compare runs/fsdp-ci/step-3 runs/fsdp-reference/step-3 --out runs/fsdp-ci/resume-comparison.json
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-fsdp-cpu
