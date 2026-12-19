@@ -22,7 +22,7 @@ class NexusNano(UnifiedPredictor):
         routed=[]; balances=[]; budgets=[]
         for i in range(z.shape[1]):
             if i==0:
-                s=z.new_zeros(len(z),1)
+                s=z.new_zeros((len(z),1))
             else:
                 dt=(times[:,i]-times[:,i-1])[:,None,None]
                 with torch.no_grad():
@@ -36,7 +36,7 @@ class NexusNano(UnifiedPredictor):
     def media_losses(self,images,audio,words,actions,times,sensors):
         incoming=F.pad(actions[:,:-1],(0,0,1,0))
         z=self.encode(images,audio,words,incoming,times)
-        h,balance,budget=self.routed_context(z,incoming,times,z.new_zeros(*z.shape[:2],1))
+        h,balance,budget=self.routed_context(z,incoming,times,z.new_zeros((*z.shape[:2],1)))
         with torch.no_grad():
             target=self.encode(images,audio,words,incoming,times,teacher=True)
         latent=[];physical=[]
@@ -56,9 +56,9 @@ class NexusNano(UnifiedPredictor):
 
     def math_losses(self,x,y):
         z=self.symbol(x)
-        h,balance,budget=self.routed_context(z[:,None],z.new_zeros(len(z),1,8),z.new_zeros(len(z),1),z.new_ones(len(z),1,1))
+        h,balance,budget=self.routed_context(z[:,None],z.new_zeros((len(z),1,8)),z.new_zeros((len(z),1)),z.new_ones((len(z),1,1)))
         a=torch.eye(8,device=z.device,dtype=z.dtype).expand(len(z),-1,-1)
-        p=self.rollout(h.expand(-1,8,-1),a[:,:,None],z.new_ones(len(z),8,1,1))[:,:,0]
+        p=self.rollout(h.expand(-1,8,-1),a[:,:,None],z.new_ones((len(z),8,1,1)))[:,:,0]
         with torch.no_grad(): target=self.symbol_teacher(y)
         return {"latent":F.mse_loss(p,target),"symbol":F.smooth_l1_loss(self.symbol_readout(p),y),
                 "variance":F.relu(1-z.std(0,unbiased=False)).mean(),"balance":balance,"budget":budget}
