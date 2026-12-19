@@ -21,3 +21,21 @@ def test_wrapper(tmp_path):
     torch.testing.assert_close(actual,torch.stack(expected))
     actual.mean().backward()
     assert root.model.nano.shared_gate.grad is not None
+
+def test_static_moe():
+    from nexus.cognitive_moe import CognitiveMoE
+    torch.manual_seed(3)
+    m=CognitiveMoE(16)
+    with torch.no_grad():
+        m.router.weight.zero_()
+        m.router.bias.copy_(torch.tensor([10.,0.,-1.,-2.]))
+    h=torch.randn(4,16)
+    s=torch.zeros(4,1)
+    expected,info=m(h,s,s)
+    assert info["counts"]==[4,0,0,0]
+    m.static_gradients=True
+    actual,info=m(h,s,s)
+    torch.testing.assert_close(actual,expected)
+    actual.sum().backward()
+    for expert in m.experts[1:]:
+        assert all(p.grad is not None and p.grad.count_nonzero()==0 for p in expert.parameters())
