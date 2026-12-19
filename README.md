@@ -58,3 +58,11 @@ See [architecture](docs/v0.8-architecture.md) and [findings](research/v0.8/FINDI
     python -m nexus.v09 --out runs/v09
 
 See [architecture](docs/v0.9-architecture.md) and [findings](research/v0.9/FINDINGS.md). Finite polynomial operator search, independent validation selection, exact sufficient interval certificates; synthetic scalar dynamics only. No pretrained weights, real Lean traces or autonomous production updates.
+
+## V0.10 — Continuous predictive cognition (CPC)
+
+    python -m pytest -q tests/test_cpc.py
+    python -m nexus.cpc_bench --out runs/cpc-bench
+    python -m nexus.cpc_demo --db runs/cpc-demo/state.db --steps 8
+
+See [architecture](docs/v0.10-architecture.md). Durable per-agent event replay, per-body observation tracking, idempotent retries, stale-state protection, unknown receipt reconciliation and a paired action-intervention benchmark. The demo is synthetic and proposal-only; it neither controls a real device nor trains a visual JEPA. Existing V0.9 research stays intact.
