@@ -46,7 +46,7 @@ class CognitiveJoint(LCAD):
         s,readout,_=self.bus(h)
         return self.policy(h+s),self.recall(s),readout,balance,budget
 
-    def forward(self,media,desktop,math,cognition):
+    def task_losses(self,media,desktop,math,cognition):
         x,y,g=cognition
         p,r,s,b,budget=self.cognitive(x)
         policy=F.cross_entropy(p.flatten(0,1),y.flatten())
@@ -56,8 +56,11 @@ class CognitiveJoint(LCAD):
         a=objective(self.nano.media_losses(*media))
         d=objective(self.nano.media_losses(*desktop))
         m=objective(self.nano.math_losses(*math))
-        loss=(a+d+m+cog)/4
-        return loss,{"media":a.detach(),"desktop":d.detach(),"math":m.detach(),
+        return (a,d,m,cog),{"media":a.detach(),"desktop":d.detach(),"math":m.detach(),
                      "policy":policy.detach(),"recall":recall.detach(),"bus":state.detach(),
                      "accuracy":(p.argmax(-1)==y).float().mean().detach(),
                      "budget":budget.detach()}
+
+    def forward(self,media,desktop,math,cognition):
+        losses,metrics=self.task_losses(media,desktop,math,cognition)
+        return sum(losses)/4,metrics
