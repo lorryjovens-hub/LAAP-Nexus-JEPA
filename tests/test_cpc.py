@@ -89,3 +89,15 @@ def test_paired_intervention(seed):
     assert varied["action_coefficient"] == pytest.approx(.4)
     assert rows[True, False]["effect_mae"] == pytest.approx(.6)
     assert rows[False, True]["effect_mae"] > .1
+
+
+def test_integrated_demo(tmp_path):
+    from nexus.cpc_demo import run
+    path = tmp_path / "demo.db"
+    result = run(path, steps=4)
+    assert result["revision"] == 26
+    assert result["confirmed"] == 8
+    assert result["prediction_mse"] < 1e-20
+    assert set(result["bodies"]) == {"desktop-sim", "robot-sim"}
+    with pytest.raises(ValueError):
+        run(path, steps=4)
