@@ -1,0 +1,57 @@
+name: Joint training smoke
+on:
+  pull_request:
+    paths:
+      - 'nexus/**'
+      - 'tests/test_neural_bus.py'
+      - 'pyproject.toml'
+      - '.github/workflows/joint-training.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-joint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -e ".[dev,train]"
+      - run: python -m pytest -q tests/test_neural_bus.py
+      - run: python -m nexus.joint_train --backend accelerate --device cpu --width 64 --steps 50 --out runs/joint-ci
+      - run: python -m pytest -q tests/test_fabric.py
+      - run: python -m nexus.fabric_train --steps 50 --out runs/fabric-ci
+      - run: python -m pytest -q tests/test_self_memory.py
+      - run: python -m nexus.self_train --steps 100 --out runs/self-ci
+      - run: python -m pytest -q tests/test_body_world.py
+      - run: python -m nexus.body_train --steps 100 --out runs/body-ci
+      - run: python -m pytest -q tests/test_cognitive_blocks.py
+      - run: python -m nexus.block_train --checkpoint runs/body-ci/body.pt --out runs/blocks-ci --steps 50
+      - run: python -m pytest -q tests/test_micro.py
+      - run: python -m nexus.micro --target 100000000 --width 512
+      - run: python -m nexus.micro_train --checkpoint runs/blocks-ci/blocks.pt --out runs/micro-ci --steps 20
+      - run: python -m pytest -q tests/test_continual.py
+      - run: python -m nexus.continual --checkpoint runs/micro-ci/micro.pt --out runs/continual-ci --steps 20
+      - run: python -m nexus.continual --resume --out runs/continual-ci --steps 30
+      - run: python -m pytest -q tests/test_gradient_engine.py
+      - run: python -m nexus.gradient_bench --checkpoint runs/continual-ci/continual.pt --width 64 --depth 2 --shared-depth 2 --steps 20 --out runs/gradient-ci
+      - run: python -m pytest -q tests/test_evidence.py
+      - run: python -m nexus.evidence_train --demo --bundle runs/evidence-demo --checkpoint runs/continual-ci/continual.pt --out runs/evidence-ci --steps 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-joint-cpu
+          path: |
+            runs/joint-ci/
+            runs/fabric-ci/
+            runs/self-ci/
+            runs/body-ci/
+            runs/blocks-ci/
+            runs/micro-ci/
+            runs/continual-ci/
+            runs/gradient-ci/
+            runs/evidence-ci/
+            runs/evidence-demo/
+          retention-days: 14

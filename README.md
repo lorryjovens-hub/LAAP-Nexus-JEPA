@@ -58,3 +58,22 @@ See [architecture](docs/v0.8-architecture.md) and [findings](research/v0.8/FINDI
     python -m nexus.v09 --out runs/v09
 
 See [architecture](docs/v0.9-architecture.md) and [findings](research/v0.9/FINDINGS.md). Finite polynomial operator search, independent validation selection, exact sufficient interval certificates; synthetic scalar dynamics only. No pretrained weights, real Lean traces or autonomous production updates.
+
+## V0.10 — Continuous predictive cognition (CPC)
+
+    python -m pytest -q tests/test_cpc.py
+    python -m nexus.cpc_bench --out runs/cpc-bench
+    python -m nexus.cpc_demo --db runs/cpc-demo/state.db --steps 8
+
+See [architecture](docs/v0.10-architecture.md). Durable per-agent event replay, per-body observation tracking, idempotent retries, stale-state protection, unknown receipt reconciliation and a paired action-intervention benchmark. The demo is synthetic and proposal-only; it neither controls a real device nor trains a visual JEPA. Existing V0.9 research stays intact.
+
+## V0.11 — Omni CPC joint training prototype
+
+    python -m pytest -q tests/test_omni_cpc.py
+    python -m nexus.omni_train --out runs/omni --steps 150 --seed 0
+
+See [architecture and training plan](docs/v0.11-omni-training.md). Joint synthetic image, waveform, token and sensor encoders; causal recurrent state; EMA latent target; action-conditioned dynamics; modality heads and history/action ablations. No pretrained foundation model or real device/media integration yet.
+
+## V0.12–V0.17 research slices
+
+Native media, bounded predictive transformer, abstract desktop dynamics, exact affine math dynamics, sparse cognitive routing and Nexus Nano joint training. See `docs/v0.12-native-media.md` through `docs/v0.17-nano.md`. V0.17 shares recurrent, attention, sparse experts and transition weights across synthetic media, desktop and math. Run `python -m nexus.nano_train --out runs/nano --steps 100`. These are research prototypes, not a pretrained foundation model.
