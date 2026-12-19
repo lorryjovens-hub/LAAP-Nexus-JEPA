@@ -19,9 +19,9 @@ def math_metrics(m,data,batch_size=32):
     state=effect=zero=0.;count=0
     for xx,yy in zip(x.split(batch_size),y.split(batch_size)):
         z=m.nano.symbol(xx)
-        h,_,_=m.nano.routed_context(z[:,None],z.new_zeros(len(z),1,8),z.new_zeros(len(z),1),z.new_ones(len(z),1,1))
+        h,_,_=m.nano.routed_context(z[:,None],z.new_zeros((len(z),1,8)),z.new_zeros((len(z),1)),z.new_ones((len(z),1,1)))
         a=torch.eye(8,dtype=z.dtype).expand(len(z),-1,-1)
-        p=m.nano.symbol_readout(m.nano.rollout(h.expand(-1,8,-1),a[:,:,None],z.new_ones(len(z),8,1,1))[:,:,0])
+        p=m.nano.symbol_readout(m.nano.rollout(h.expand(-1,8,-1),a[:,:,None],z.new_ones((len(z),8,1,1)))[:,:,0])
         actual=yy-yy[:,:1]
         state+=float((p-yy).abs().sum())
         effect+=float((p-p[:,:1]-actual).abs().sum())
