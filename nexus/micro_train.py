@@ -12,11 +12,11 @@ from .body_world import fixture as body_fixture
 def batches(seed,n):
     return data(seed,n),synthetic(seed+1,n),experience_fixture(seed+2,n),body_fixture(seed+3,n)
 
-def objectives(m,sets,ids,device):
+def task_objectives(m,sets,ids,device):
     replay,snap,exp,body=sets
     def select(values):
         return tuple(x[ids].to(device) for x in values)
-    joint,details=m(*unpack(select(replay.tensors)))
+    core,details=m.task_losses(*unpack(select(replay.tensors)))
     x,dt=(v.to(device) for v in (torch.stack([snap[i][0] for i in ids]),torch.stack([snap[i][1] for i in ids])))
     d,y,v=select(exp)
     p=m.self_logits(d,y,v)
@@ -25,9 +25,14 @@ def objectives(m,sets,ids,device):
     snapshot=m.snapshot_loss(x,dt)
     capability=F.binary_cross_entropy_with_logits(p[v],y[v])
     physical=F.mse_loss(pred,target)
-    loss=(4*joint+snapshot+capability+physical)/7
+    losses=(*core,snapshot,capability,physical)
+    loss=sum(losses)/7
     metrics={**details,"snapshot":snapshot.detach(),"self":capability.detach(),"body":physical.detach(),"brier":(p[v].sigmoid()-y[v]).square().mean().detach(),"joint":loss.detach()}
-    return loss,metrics
+    return losses,metrics
+
+def objectives(m,sets,ids,device):
+    losses,metrics=task_objectives(m,sets,ids,device)
+    return sum(losses)/7,metrics
 
 def run(out,steps=20,width=64,depth=2,shared_depth=2,seed=0,checkpoint=None,device="cpu",batch_size=4):
     if steps<1 or not 1<=batch_size<=32: raise ValueError("invalid training configuration")
