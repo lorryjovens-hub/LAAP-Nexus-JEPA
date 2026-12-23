@@ -1,10 +1,13 @@
 from dataclasses import replace
 from itertools import product
+
 import pytest
 import torch
-from nexus.mechanism import Mechanism,arithmetic_ir,compile_certificate,verify,search
-from nexus.invariant import frames,observe,InvariantJEPA
+
+from nexus.invariant import InvariantJEPA, frames, observe
+from nexus.mechanism import Mechanism, arithmetic_ir, compile_certificate, search, verify
 from nexus.v07 import planning
+
 
 @pytest.mark.parametrize('coupled',[False,True])
 def test_composition(coupled):

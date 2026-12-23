@@ -1,13 +1,18 @@
 """Joint synthetic replay trainer. Accelerate backend supports single device/DDP, not FSDP."""
-import argparse,json,os
+import argparse
+import json
 from pathlib import Path
+
 import torch
-from torch.utils.data import TensorDataset,DataLoader
+from torch.utils.data import DataLoader, TensorDataset
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .desktop_world import fixture as desktop_fixture
+from .lctf import fixture as cognitive_fixture
+from .math_train import dataset as math_fixture
 from .neural_bus import CognitiveJoint
 from .unified_train import fixture as media_fixture
-from .desktop_world import fixture as desktop_fixture
-from .math_train import dataset as math_fixture
-from .lctf import fixture as cognitive_fixture
+
 
 def data(seed,n,ood=False):
     return TensorDataset(*media_fixture(seed,n),*desktop_fixture(seed+1,n),
@@ -23,7 +28,7 @@ def run(out,steps=100,width=64,seed=0,backend="native",device="cpu",batch_size=8
     torch.set_num_threads(1);torch.manual_seed(seed)
     acc=None
     if backend=="accelerate":
-        from accelerate import Accelerator,DistributedDataParallelKwargs
+        from accelerate import Accelerator, DistributedDataParallelKwargs
         from accelerate.utils import DistributedType
         acc=Accelerator(cpu=device=="cpu",mixed_precision="no",kwargs_handlers=[DistributedDataParallelKwargs(find_unused_parameters=True)])
         if acc.distributed_type not in (DistributedType.NO,DistributedType.MULTI_CPU,DistributedType.MULTI_GPU):
@@ -41,7 +46,9 @@ def run(out,steps=100,width=64,seed=0,backend="native",device="cpu",batch_size=8
     raw=acc.unwrap_model(m) if acc else m
     main=not acc or acc.is_main_process
     out=Path(out)
-    if out.joinpath("joint.pt").exists(): raise FileExistsError("choose a fresh output directory")
+    if main:
+        ensure_fresh(out,"joint.pt")
+        ensure_fresh(out,"metrics.json")
     def evaluate():
         raw.eval()
         with torch.no_grad():
@@ -78,11 +85,8 @@ def run(out,steps=100,width=64,seed=0,backend="native",device="cpu",batch_size=8
             "trainable_parameters":sum(p.numel() for p in raw.parameters() if p.requires_grad),
             "before":before,"after":after}
     if main:
-        out.mkdir(parents=True,exist_ok=True)
-        tmp=out/"joint.tmp"
-        torch.save({"model":raw.state_dict(),"width":width,"seed":seed,"steps":steps},tmp)
-        os.replace(tmp,out/"joint.pt")
-        (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+        atomic_save({"model":raw.state_dict(),"width":width,"seed":seed,"steps":steps},out/"joint.pt")
+        write_json_atomic(result,out/"metrics.json")
     if acc: acc.wait_for_everyone()
     return result
 

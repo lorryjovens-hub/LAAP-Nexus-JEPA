@@ -1,16 +1,22 @@
-import argparse,json
+import argparse
+import json
 from pathlib import Path
+
 import torch
 from torch.nn import functional as F
-from .body_world import BodyNexus,fixture
-from .joint_train import data,unpack
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .body_world import BodyNexus, fixture
 from .fabric_train import synthetic
+from .joint_train import data, unpack
 from .self_memory import fixture as experience_fixture
+
 
 def run(out,steps=100,width=64,seed=0):
     if steps<1: raise ValueError("positive steps required")
     out=Path(out)
-    if (out/"body.pt").exists(): raise FileExistsError("fresh output required")
+    ensure_fresh(out,"body.pt")
+    ensure_fresh(out,"metrics.json")
     torch.set_num_threads(1);torch.manual_seed(seed)
     m=BodyNexus(width)
     opt=torch.optim.AdamW([p for p in m.parameters() if p.requires_grad],lr=.001)
@@ -43,9 +49,8 @@ def run(out,steps=100,width=64,seed=0):
         torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
         opt.step();m.nano.update_teacher()
     result={"synthetic":True,"steps":steps,"before":before,"after":evaluate()}
-    out.mkdir(parents=True,exist_ok=True)
-    torch.save({"model":m.state_dict(),"width":width,"steps":steps},out/"body.pt")
-    (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    atomic_save({"model":m.state_dict(),"width":width,"steps":steps},out/"body.pt")
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

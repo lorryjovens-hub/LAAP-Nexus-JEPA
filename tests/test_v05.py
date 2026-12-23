@@ -1,7 +1,9 @@
-import torch
 import pytest
-from nexus.transformer import TransformerConfig,PredictiveTransformer,LossBalancer,conformal_radius
-from nexus.v05 import run,restore
+import torch
+
+from nexus.transformer import LossBalancer, PredictiveTransformer, TransformerConfig, conformal_radius
+from nexus.v05 import restore, run
+
 
 @pytest.mark.parametrize('temporal',[True,False])
 def test_causal(temporal):
@@ -29,7 +31,8 @@ def test_frozen_backbone():
 
 def test_external_npz(tmp_path):
     import numpy as np
-    from nexus.v05 import fixture,load_npz
+
+    from nexus.v05 import fixture, load_npz
     c=TransformerConfig();ds,tok,mask=fixture(c,9)[0];p=tmp_path/'data.npz'
     np.savez(p,**{f'obs_{i}':x.numpy() for i,x in enumerate(ds.obs)},actions=ds.actions.numpy(),next_tokens=tok.numpy(),available=mask.numpy())
     d,t,a=load_npz(p,c);assert d.state is None and torch.equal(tok,t) and torch.equal(mask,a)

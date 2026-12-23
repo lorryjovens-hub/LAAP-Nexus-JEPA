@@ -1,7 +1,9 @@
 import pytest
 import torch
-from nexus.fabric import FabricModel,compile_episode,encode_snapshot,NEEDS
-from nexus.fabric_train import synthetic,run
+
+from nexus.fabric import NEEDS, FabricModel, compile_episode, encode_snapshot
+from nexus.fabric_train import run, synthetic
+
 
 def snapshot(t):
     return dict(timestamp=t,needs={k:.5 for k in NEEDS},emotion=dict(valence="neutral",arousal=.5,dominance=.5),attention=dict(focus="task",intensity=.5),self_presence=.5,curiosity=.5,prediction_error=None)
@@ -31,3 +33,12 @@ def test_causal():
 def test_train(tmp_path):
     r=run(tmp_path,steps=2,width=32)
     assert r["synthetic"] and (tmp_path/"fabric.pt").exists()
+
+
+def test_missing_fields():
+    s=snapshot(1);del s["needs"]
+    with pytest.raises(ValueError):encode_snapshot(s)
+    s=snapshot(1);del s["emotion"]["arousal"]
+    with pytest.raises(ValueError):encode_snapshot(s)
+    s=snapshot(1);s["needs"]["competence"]="0.5"
+    with pytest.raises(ValueError):encode_snapshot(s)

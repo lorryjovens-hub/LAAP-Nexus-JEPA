@@ -1,6 +1,8 @@
 import torch
-from nexus.desktop_world import Desktop,Action,step,paired,fixture
+
 from nexus.desktop_train import run
+from nexus.desktop_world import Action, Desktop, fixture, paired, step
+
 
 def test_save_and_discard():
     s=step(step(Desktop(),Action.OPEN),Action.EDIT)

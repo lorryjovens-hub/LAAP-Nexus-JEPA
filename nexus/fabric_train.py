@@ -1,8 +1,14 @@
-import argparse,json,random
+import argparse
+import json
+import random
 from pathlib import Path
+
 import torch
-from .fabric import FabricModel,compile_episode,NEEDS,FOCUS,VALENCE
-from .joint_train import data,unpack
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .fabric import FOCUS, NEEDS, VALENCE, FabricModel, compile_episode
+from .joint_train import data, unpack
+
 
 def synthetic(seed,n,length=8):
     rng=random.Random(seed)
@@ -28,6 +34,9 @@ def run(out,steps=100,width=64,seed=0,export=None,eval_export=None):
     if steps<1 or width<4 or width%4: raise ValueError("invalid configuration")
     if bool(export)!=bool(eval_export): raise ValueError("separate training and evaluation exports required")
     if export and Path(export).resolve()==Path(eval_export).resolve(): raise ValueError("separate files required")
+    out=Path(out)
+    ensure_fresh(out,"fabric.pt")
+    ensure_fresh(out,"metrics.json")
     torch.set_num_threads(1);torch.manual_seed(seed)
     train=load_export(export) if export else synthetic(seed,64)
     test=load_export(eval_export) if export else synthetic(seed+1,32)
@@ -55,12 +64,10 @@ def run(out,steps=100,width=64,seed=0,export=None,eval_export=None):
         torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
         opt.step();m.nano.update_teacher()
     after=evaluate()
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    if (out/"fabric.pt").exists(): raise FileExistsError("fresh output required")
-    torch.save({"model":m.state_dict(),"width":width,"steps":steps},out/"fabric.pt")
+    atomic_save({"model":m.state_dict(),"width":width,"steps":steps},out/"fabric.pt")
     result=dict(synthetic=not bool(export),steps=steps,before=before,after=after,
                 train_episodes=len(train),eval_episodes=len(test))
-    (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

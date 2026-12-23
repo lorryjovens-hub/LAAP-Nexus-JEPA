@@ -1,4 +1,5 @@
 import pytest
+
 from nexus.cpc import Conflict, Journal
 from nexus.cpc_bench import evaluate
 

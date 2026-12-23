@@ -1,9 +1,12 @@
 """V0.5 causal predictive backbone and joint training objectives."""
 from dataclasses import dataclass
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
 from .objectives import var_cov
+
 
 @dataclass(frozen=True)
 class TransformerConfig:

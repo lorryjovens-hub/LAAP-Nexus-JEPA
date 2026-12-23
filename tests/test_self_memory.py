@@ -1,6 +1,8 @@
 import torch
-from nexus.self_memory import SelfMemory,fixture
-from nexus.self_train import SelfNexus,run
+
+from nexus.self_memory import SelfMemory, fixture
+from nexus.self_train import SelfNexus, run
+
 
 def test_causal():
     m=SelfNexus(32)

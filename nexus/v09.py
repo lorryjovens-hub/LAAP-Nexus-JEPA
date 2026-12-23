@@ -2,8 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+
 import numpy as np
-from .discovery import Operator, discover, fit, rollout, TERMS, SCALE
+
+from .discovery import TERMS, Operator, discover, fit, rollout
 
 # Known only to the simulator. Four different structures, including a
 # stable map that the conservative coefficient certificate may reject.

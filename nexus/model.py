@@ -1,7 +1,9 @@
 """Factorized multiview encoder, masked fusion and latent dynamics."""
 import copy
+
 import torch
 from torch import nn
+
 
 class ViewEncoder(nn.Module):
     def __init__(self,d,c):

@@ -1,15 +1,19 @@
 """RDO-JEPA: joint vs detached dynamics bridge; original research, not SADL/SIGReg."""
-import argparse, json, os
+import argparse
+import json
+import os
 from dataclasses import asdict, replace
 from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
 from .config import Config
+from .eval import fit_probe, health, r2, readout
 from .model import Nexus
-from .objectives import mask_views, var_cov, sliced_normal
-from .train import data_for, fingerprint, atomic_save
-from .eval import fit_probe, readout, r2, health
+from .objectives import mask_views, sliced_normal, var_cov
+from .train import atomic_save, data_for, fingerprint
 
 VARIANTS = ('shared', 'joint', 'detached', 'adaptive')
 
@@ -73,7 +77,7 @@ def run(c, variant, out):
         return result
     torch.manual_seed(c.seed); model = RDO(c,variant).to(c.device); opt = torch.optim.AdamW(model.parameters(),lr=c.lr)
     rng = torch.Generator().manual_seed(c.seed+100)
-    for step in range(c.steps):
+    for _ in range(c.steps):
         obs,a = train.batch(torch.randint(len(train.actions),(c.batch_size,),generator=rng),c.device)
         opt.zero_grad(set_to_none=True); loss,_ = objective(model,obs,a)
         if not torch.isfinite(loss): raise FloatingPointError('nonfinite loss')

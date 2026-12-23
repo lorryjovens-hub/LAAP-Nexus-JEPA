@@ -1,6 +1,8 @@
 """Evaluation in a fixed physical state space."""
 import torch
-from .objectives import flatten,covariance
+
+from .objectives import covariance, flatten
+
 
 def health(z):
     v=torch.linalg.eigvalsh(covariance(z)).clamp_min(0); total=v.sum()
@@ -19,7 +21,8 @@ def evaluate(model,train,test):
     tr,te=enc(train),enc(test); z=model.fuse(te); a=test.actions.to(device)
     pred=model.rollout(z[:,0],a); wrong=model.rollout(z[:,0],a.roll(1,0)); target=z[:,1:]
     scale=(target-target.mean((0,1))).square().mean().clamp_min(1e-12)
-    bystep=lambda x,y: ((x-y).square().mean((0,2))).tolist()
+    def bystep(x,y):
+        return ((x-y).square().mean((0,2))).tolist()
     result={"health":health(z),"view_health":[health(v) for v in te],"latent_nmse":[x/float(scale) for x in bystep(pred,target)],"shuffled_latent_nmse":[x/float(scale) for x in bystep(wrong,target)]}
     if train.state is not None and test.state is not None:
         s=train.state.to(device); y=test.state.to(device); w=fit_probe(model.fuse(tr),s); w0=fit_probe(tr[0],s)

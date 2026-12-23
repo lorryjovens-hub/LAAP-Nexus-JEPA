@@ -1,6 +1,8 @@
 import torch
-from nexus.cognitive_moe import CognitiveMoE,prediction_surprise
+
 from nexus.cognitive_bench import run
+from nexus.cognitive_moe import CognitiveMoE, prediction_surprise
+
 
 def test_sparse_budget():
     m=CognitiveMoE(16)

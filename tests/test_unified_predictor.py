@@ -1,6 +1,9 @@
+import pytest
 import torch
+
 from nexus.unified_predictor import UnifiedPredictor
-from nexus.unified_train import fixture,run
+from nexus.unified_train import fixture, run
+
 
 def test_bounded_streaming():
     m=UnifiedPredictor(window=3).eval()
@@ -27,7 +30,19 @@ def test_joint_training_gradients():
     for layer in (m.media.vision,m.media.audio,m.media.text,m.media.action):
         assert layer.weight.grad.abs().sum()>0
 
+def test_token_range():
+    m=UnifiedPredictor()
+    with pytest.raises(ValueError):
+        m.media.words(torch.tensor([[-1,0]]))
+    with pytest.raises(ValueError):
+        m.media.words(torch.tensor([[0,m.media.vocab]]))
+    with pytest.raises(ValueError):
+        m.media.words(torch.tensor([[0.0]]))
+
+
 def test_smoke(tmp_path):
     r=run(tmp_path,steps=2)
     assert r["synthetic"]
     assert (tmp_path/"model.pt").exists()
+    with pytest.raises(FileExistsError):
+        run(tmp_path,steps=1)

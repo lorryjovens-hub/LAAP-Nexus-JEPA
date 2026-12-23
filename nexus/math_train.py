@@ -1,8 +1,11 @@
 import copy
+
 import torch
 from torch import nn
 from torch.nn import functional as F
-from .math_world import Equation,Op,step
+
+from .math_world import Equation, Op, step
+
 
 def vector(s):
     return [float(x) for x in (s.a,s.b,s.c,s.d)]

@@ -2,9 +2,11 @@
 import argparse
 import json
 from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
 
 class MemoryWorld(nn.Module):
     def __init__(self, memory=True, operator=True, width=32, isolate=False):

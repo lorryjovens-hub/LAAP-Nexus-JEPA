@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from nexus.discovery import Operator,fit,discover,rollout
+
+from nexus.discovery import Operator, discover, fit, rollout
 from nexus.v09 import run
 
 

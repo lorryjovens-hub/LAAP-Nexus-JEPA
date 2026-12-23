@@ -1,10 +1,11 @@
 """Fixed-order PCGrad-style surgery; private heads retain summed gradients."""
 import torch
 
+
 def pcgrad(losses,shared,private=()):
     shared=tuple(shared);private=tuple(private);losses=tuple(losses)
     if len(losses)<2 or not shared or len({id(p) for p in shared+private})!=len(shared)+len(private):raise ValueError('invalid parameter groups')
-    if any(l.ndim!=0 or not torch.isfinite(l) for l in losses):raise ValueError('invalid loss')
+    if any(v.ndim!=0 or not torch.isfinite(v) for v in losses):raise ValueError('invalid loss')
     grads=[]
     for loss in losses:
         g=torch.autograd.grad(loss,shared,retain_graph=True,allow_unused=True)

@@ -1,8 +1,10 @@
-import torch
 import pytest
-from nexus.memory import CognitiveMemory,fixture
-from nexus.science import distances,replay,search,audit_trace
+import torch
+
 from nexus.gradients import pcgrad
+from nexus.memory import CognitiveMemory, fixture
+from nexus.science import audit_trace, distances, replay, search
+
 
 def test_exact_replay_and_budget():
     assert replay(3,6,['double']);assert not replay(3,6,['halve']);assert not replay(3,6,['inc']);assert distances(6)[3]==1
@@ -31,14 +33,14 @@ def test_surgery_in_joint_trainer(tmp_path):
     with pytest.raises(ValueError):run(tmp_path,steps=2,adaptive=True,surgery=True)
 
 def test_catalog_manifest():
-    from nexus.mug import manifest,family_split
+    from nexus.mug import family_split, manifest
     c=dict(source_commit='a'*40,source_repository='https://example.org/math',families=[dict(id='001',title='Tensor invariance',discipline='Algebra',lean_docs=['proof'])],manuscripts=[dict(family_id='001',title='Tensor proof',status='verified')])
     r=manifest(c);f=r['families'][0];assert set(f['tags'])=={'contraction','invariance'} and f['lean_links']==1 and not f['training_allowed'] and f['split']==family_split('001')
     with pytest.raises(ValueError):manifest({**c,'manuscripts':[dict(family_id='002',title='unknown')]})
 
 def test_exact_potential():
-    from nexus.potential import project,violations
-    from nexus.science import step,ACTIONS
+    from nexus.potential import project, violations
+    from nexus.science import ACTIONS, step
     edges=[[y for a in ACTIONS if (y:=step(x,a)) is not None] for x in range(64)]
     for g in [0,19,63]:
         raw=[100]*64;q,checks=project(edges,g,raw);d=distances(g)

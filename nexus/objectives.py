@@ -2,6 +2,7 @@
 import torch
 from torch.nn import functional as F
 
+
 def flatten(z): return z.reshape(-1,z.shape[-1])
 def covariance(z):
     z=flatten(z); q=z-z.mean(0); return q.T@q/max(1,len(q)-1)
@@ -22,6 +23,11 @@ def mask_views(shape,p,device):
     mask=torch.rand(shape,device=device)>=p
     missing=~mask.any(-1); mask[...,0] |= missing
     return mask
+
+def nano_objective(losses):
+    """Weighted objective shared by the joint Nano trainers."""
+    return (losses["latent"]+losses.get("sensor",0)+losses.get("symbol",0)
+            +.2*losses.get("token",0)+.1*losses["variance"]+.01*losses["balance"])
 
 def compute(model,obs,a):
     c=model.config; encoded=model.encode(obs)

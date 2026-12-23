@@ -1,5 +1,6 @@
 """Minimal LCTF v1: synthetic, typed cognitive events; no raw private content."""
 import random
+
 import torch
 from torch.nn.functional import one_hot
 

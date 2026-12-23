@@ -1,7 +1,8 @@
 """Exact affine equation environment; not a general theorem prover."""
 from dataclasses import dataclass
-from fractions import Fraction as Q
 from enum import IntEnum
+from fractions import Fraction as Q
+
 
 class Op(IntEnum):
     WAIT=0

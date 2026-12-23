@@ -3,6 +3,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+
 class TemporalCognition(nn.Module):
     def __init__(self,latent,action,hidden=64,stride=4,experts=3):
         super().__init__()

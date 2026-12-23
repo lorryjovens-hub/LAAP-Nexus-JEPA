@@ -1,9 +1,14 @@
 """Compile finite mathematical mechanisms and reproduce paired invariance tests."""
-import argparse,json,random,time
+import argparse
+import json
+import random
+import time
 from pathlib import Path
+
 import torch
-from .mechanism import arithmetic_ir,compile_certificate,VerifiedPlanner
+
 from .invariant import experiment
+from .mechanism import VerifiedPlanner, arithmetic_ir, compile_certificate
 
 
 def planning(seed,tasks=20,budget=3000,n=24,factors=3):

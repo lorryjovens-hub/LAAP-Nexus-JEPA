@@ -1,13 +1,16 @@
-import argparse,json,os
+import argparse
+import json
 from pathlib import Path
+
 import torch
-from .nano import NexusNano
-from .unified_train import fixture as media_fixture
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
 from .desktop_world import fixture as desktop_fixture
 from .math_train import dataset
+from .nano import NexusNano
+from .objectives import nano_objective as objective
+from .unified_train import fixture as media_fixture
 
-def objective(l):
-    return l["latent"]+l.get("sensor",0)+l.get("symbol",0)+.2*l.get("token",0)+.1*l["variance"]+.01*l["balance"]
 
 def run(out,steps=100,seed=0,width=64,device="cpu",resume=False):
     if steps<1 or width<4 or width%4: raise ValueError("invalid training configuration")
@@ -24,8 +27,9 @@ def run(out,steps=100,seed=0,width=64,device="cpu",resume=False):
         if state["config"]!=config: raise ValueError("checkpoint configuration mismatch")
         m.load_state_dict(state["model"]);opt.load_state_dict(state["optimizer"])
         g.set_state(state["sampler"]);start=state["step"]
-    elif path.exists():
-        raise FileExistsError("use resume or a fresh output directory")
+    else:
+        ensure_fresh(out,"checkpoint.pt")
+        ensure_fresh(out,"metrics.json")
     if steps<=start: raise ValueError("steps must exceed checkpoint step")
     media=media_fixture(seed+1,64);desktop=desktop_fixture(seed+2,64)
     math=dataset(seed+3)
@@ -47,11 +51,8 @@ def run(out,steps=100,seed=0,width=64,device="cpu",resume=False):
                              ("math_ood",dataset(seed+6,32,6,10),m.math_losses)):
             metrics[name]={k:float(v) for k,v in fn(*(x.to(device) for x in data)).items()}
     result={"config":config,"step":steps,"parameters":m.parameter_counts(),"metrics":metrics,"synthetic":True}
-    encoded=json.dumps(result,indent=2,allow_nan=False)
-    tmp=out/"checkpoint.tmp"
-    torch.save({"config":config,"step":steps,"model":m.state_dict(),"optimizer":opt.state_dict(),"sampler":g.get_state()},tmp)
-    os.replace(tmp,path)
-    (out/"metrics.json").write_text(encoded)
+    atomic_save({"config":config,"step":steps,"model":m.state_dict(),"optimizer":opt.state_dict(),"sampler":g.get_state()},path)
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

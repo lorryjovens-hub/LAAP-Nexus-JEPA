@@ -1,7 +1,10 @@
 import pytest
-from nexus.scale_train import inventory
-from nexus.scale_budget import budget
+import torch
+
 from nexus.neural_bus import CognitiveJoint
+from nexus.scale_budget import budget, inventory
+from nexus.scale_train import run
+
 
 @pytest.mark.parametrize("width",[16,32,64])
 def test_inventory(width):
@@ -18,3 +21,9 @@ def test_budget():
         print(r)
     with pytest.raises(ValueError): inventory(31)
     with pytest.raises(ValueError): budget(0)
+
+
+def test_run_requires_cuda(monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(ValueError, match="CUDA"):
+        run("/tmp/nexus-scale-unused", steps=1)

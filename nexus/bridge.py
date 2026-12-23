@@ -3,12 +3,14 @@ import argparse
 import json
 from dataclasses import replace
 from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
 from .config import Config
-from .rdo import RDO, objective, assess
-from .train import data_for, atomic_save
+from .rdo import RDO, assess, objective
+from .train import atomic_save, data_for
 
 VARIANTS = ('shared', 'plain', 'residual', 'residual_cycle')
 

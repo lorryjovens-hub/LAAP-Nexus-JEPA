@@ -1,8 +1,9 @@
-import copy
-import torch
 import pytest
-from nexus.lctf import compile_episode,fixture,ACTIONS
-from nexus.lcad_train import LCAD,run
+import torch
+
+from nexus.lcad_train import LCAD, run
+from nexus.lctf import ACTIONS, compile_episode, fixture
+
 
 def episode():
     return {"schema":"lctf-1","source":"synthetic","training_allowed":True,"events":[

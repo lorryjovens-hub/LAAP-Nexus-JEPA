@@ -1,6 +1,8 @@
+import pytest
 import torch
+
 from nexus.omni_cpc import OmniCPC
-from nexus.omni_train import fixture,run
+from nexus.omni_train import fixture, run
 
 
 def inputs():
@@ -62,3 +64,12 @@ def test_training_smoke(tmp_path):
     assert rows[-1]["effect_mae"]>0
     assert (tmp_path/"model.pt").exists()
     assert (tmp_path/"metrics.json").exists()
+
+
+def test_present_token_must_be_in_vocab():
+    m=OmniCPC().eval()
+    media,a,dt=fixture(14,2,3)
+    token=media[2].clone();token[0,0]=m.vocab
+    bad=(media[0],media[1],token,media[3],media[4])
+    with pytest.raises(ValueError):
+        m.encoder(*bad)

@@ -1,29 +1,21 @@
-import argparse,json
+import argparse
+import json
 from pathlib import Path
+
 import torch
 from torch import nn
-from .fabric import FabricModel
-from .fabric_train import synthetic
-from .self_memory import SelfMemory,fixture,evaluate
-from .joint_train import data,unpack
 
-class SelfNexus(FabricModel):
-    def __init__(self,width=64):
-        super().__init__(width)
-        self.experience=SelfMemory(width)
-        # Shared cognitive bus receives the causal probability estimate.
-        self.experience_input=nn.Linear(1,width)
-        self.capability=nn.Linear(width,1)
-    def self_logits(self,d,y,v):
-        p=self.experience(d,y,v)
-        h,_=self.nano.context(self.experience_input(p.unsqueeze(-1)))
-        s,_,_=self.bus(h)
-        return p+self.capability(s).squeeze(-1)
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .fabric_train import synthetic
+from .joint_train import data, unpack
+from .self_memory import SelfNexus, fixture  # SelfNexus is re-exported for compatibility
+
 
 def run(out,steps=100,width=64,seed=0):
     if steps<1: raise ValueError("positive steps required")
     out=Path(out)
-    if (out/"self.pt").exists(): raise FileExistsError("fresh output required")
+    ensure_fresh(out,"self.pt")
+    ensure_fresh(out,"metrics.json")
     torch.set_num_threads(1);torch.manual_seed(seed)
     m=SelfNexus(width)
     opt=torch.optim.AdamW([p for p in m.parameters() if p.requires_grad],lr=.001)
@@ -53,9 +45,8 @@ def run(out,steps=100,width=64,seed=0):
         torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
         opt.step();m.nano.update_teacher()
     result={"synthetic":True,"steps":steps,"before":before,"after":score()}
-    out.mkdir(parents=True,exist_ok=True)
-    torch.save({"model":m.state_dict(),"width":width,"steps":steps},out/"self.pt")
-    (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    atomic_save({"model":m.state_dict(),"width":width,"steps":steps},out/"self.pt")
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

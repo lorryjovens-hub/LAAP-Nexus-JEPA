@@ -77,3 +77,48 @@ See [architecture and training plan](docs/v0.11-omni-training.md). Joint synthet
 ## V0.12–V0.17 research slices
 
 Native media, bounded predictive transformer, abstract desktop dynamics, exact affine math dynamics, sparse cognitive routing and Nexus Nano joint training. See `docs/v0.12-native-media.md` through `docs/v0.17-nano.md`. V0.17 shares recurrent, attention, sparse experts and transition weights across synthetic media, desktop and math. Run `python -m nexus.nano_train --out runs/nano --steps 100`. These are research prototypes, not a pretrained foundation model.
+
+## V0.18 — LCAD cognitive policy
+
+    python -m nexus.lcad_train --out runs/lcad --steps 200
+
+See [architecture](docs/v0.18-lcad.md). Strict synthetic-only LCTF v1 event compilation, event encoder, policy and goal-recall heads on the Nano backbone. Predictions are proposals, never permission decisions; accuracy on finite synthetic combinations is not OOD evidence.
+
+## V0.19 — Neural cognitive bus and joint replay
+
+    python -m nexus.joint_train --out runs/joint --steps 100
+    python -m nexus.joint_train --backend accelerate --device cpu --steps 50 --out runs/joint-acc
+
+See [architecture](docs/v0.19-neural-bus.md). A gated recurrent cognitive bus with explicit phase/approval/receipt supervision; one shared Nano backbone jointly trained on synthetic media, desktop, affine math and LCTF replay. The cognitive state is advisory and never grants permissions.
+
+## V0.20 — Scale budget and experimental FSDP2 entry point
+
+    python -m nexus.scale_train --inventory --width 1024
+    torchrun --standalone --nproc-per-node=2 -m nexus.scale_train --width 256 --steps 10 --bf16 --out runs/scale
+
+See [architecture](docs/v0.20-scale.md). Exact parameter accounting on meta tensors; the FSDP2 training entry point is CUDA-only and requires torch >= 2.6. It validates nonfinite losses/gradients and supports DCP resume, but remains experimental without validated multi-GPU runs.
+
+## V0.21 — Cognitive training fabric
+
+    python -m nexus.fabric_train --out runs/fabric --steps 100
+
+See [architecture](docs/v0.21-fabric.md). Offline adapter for allowlisted `CognitiveStateSnapshot` fields (27 features), with narrative/private fields excluded and a causal forecast head. Export authorization must be verified externally; never upload private exports or trained weights to public CI.
+
+## V0.22 — Causal self-memory and calibration
+
+    python -m nexus.self_train --out runs/self --steps 100
+
+See [architecture](docs/v0.22-self-memory.md). Capability estimation from verified experience histories with unknown outcomes masked, evaluated by Brier score and ECE against a constant baseline. Synthetic tasks only; no persistent memory, identity training or real-world calibration claim.
+
+## V0.23 — Body-conditioned dynamics
+
+    python -m nexus.body_train --out runs/body --steps 100
+
+See [architecture](docs/v0.23-body.md). Four interchangeable body slots, capability-conditioned observations, independent GRU state and shared action-conditioned transition weights, with isolation and permutation-equivalence tests. No hardware protocol, cross-device migration or live execution.
+
+## Integration benchmark — predictive control vs plain baselines
+
+    python -m pytest -q tests/test_integration_bench.py
+    python -m nexus.integration_bench --out research/integration
+
+Synthetic partially observed multi-world benchmark comparing `UnifiedPredictor` with linear, GRU, causal Transformer and capacity-matched GRU baselines on identical streams. Reports ID/OOD next-state MSE, paired action-effect error, split-conformal coverage and greedy closed-loop control with an oracle reference. See [protocol](docs/integration-bench.md) and [findings](research/integration/FINDINGS.md). CPU only, synthetic worlds only; no claim of real-world transfer.

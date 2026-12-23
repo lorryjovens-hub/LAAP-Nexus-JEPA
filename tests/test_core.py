@@ -1,12 +1,15 @@
 from dataclasses import replace
-import torch
+
 import pytest
+import torch
+
 from nexus.config import Config
-from nexus.data import SyntheticWorld,Trajectories
-from nexus.model import Nexus
-from nexus.objectives import compute,mask_views,var_cov,sliced_normal
-from nexus.train import run,data_for
+from nexus.data import SyntheticWorld, Trajectories
 from nexus.eval import health
+from nexus.model import Nexus
+from nexus.objectives import compute, mask_views, sliced_normal, var_cov
+from nexus.train import run
+
 
 def setup_module():torch.set_num_threads(1)
 def test_data(tmp_path):

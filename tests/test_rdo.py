@@ -1,9 +1,12 @@
 from dataclasses import replace
+
 import pytest
 import torch
+
 from nexus.config import Config
-from nexus.rdo import RDO, objective, adaptive_penalty, run, VARIANTS
 from nexus.data import SyntheticWorld
+from nexus.rdo import RDO, VARIANTS, adaptive_penalty, objective, run
+
 
 @pytest.mark.parametrize('variant', VARIANTS)
 def test_rdo_gradients(variant):

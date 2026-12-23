@@ -1,10 +1,12 @@
 """Known signed-permutation sensor calibration, evaluated on unseen body frames."""
 import itertools
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+from .eval import fit_probe, r2, readout
 from .objectives import var_cov
-from .eval import fit_probe,readout,r2
 
 
 def frames():

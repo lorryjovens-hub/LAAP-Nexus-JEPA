@@ -1,26 +1,30 @@
 """Scale experiments on synthetic data; FSDP2 requires CUDA and torch >=2.6."""
-import argparse,json,os
+import argparse
+import json
+import os
 from pathlib import Path
-import torch
-from .neural_bus import CognitiveJoint
-from .joint_train import data,unpack
 
-def inventory(width):
-    if width<4 or width%4: raise ValueError("width must be divisible by four")
-    with torch.device("meta"):
-        m=CognitiveJoint(width)
-    total=sum(p.numel() for p in m.parameters())
-    trainable=sum(p.numel() for p in m.parameters() if p.requires_grad)
-    return {"width":width,"total":total,"trainable":trainable,
-            "fp32_adam_bytes_lower_bound":4*total+12*trainable}
+import torch
+
+from .artifacts import ensure_fresh, write_json_atomic
+from .joint_train import data, unpack
+from .neural_bus import CognitiveJoint
+from .scale_budget import inventory
+
 
 def run(out,width=64,steps=10,seed=0,resume=False,bf16=False):
-    import torch.distributed as dist
-    import torch.distributed.checkpoint as dcp
-    from torch.distributed.checkpoint.state_dict import get_state_dict,set_state_dict
-    from torch.distributed.device_mesh import init_device_mesh
-    from torch.distributed.fsdp import fully_shard,MixedPrecisionPolicy
-    if steps<1 or not torch.cuda.is_available(): raise ValueError("positive steps and CUDA required")
+    if steps<1 or not torch.cuda.is_available():
+        raise ValueError("positive steps and CUDA required")
+    try:
+        import torch.distributed as dist
+        import torch.distributed.checkpoint as dcp
+        from torch.distributed.checkpoint.state_dict import get_state_dict, set_state_dict
+        from torch.distributed.device_mesh import init_device_mesh
+        from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
+    except ImportError as exc:
+        raise ValueError(
+            "scale_train requires torch>=2.6 with FSDP2 support and CUDA"
+        ) from exc
     rank=int(os.environ["LOCAL_RANK"])
     torch.cuda.set_device(rank)
     dist.init_process_group("nccl")
@@ -44,7 +48,8 @@ def run(out,width=64,steps=10,seed=0,resume=False,bf16=False):
             state={"model":ms,"optimizer":osd}
             dcp.load(state,checkpoint_id=str(out/f"step-{start}"))
             set_state_dict(m,opt,model_state_dict=state["model"],optim_state_dict=state["optimizer"])
-        elif (out/"latest.json").exists(): raise FileExistsError("use resume")
+        else:
+            ensure_fresh(out,"latest.json")
         if steps<=start: raise ValueError("steps must exceed saved step")
         # Stateless per-rank, per-step sampling permits reproducible data resume.
         ds=data(seed+100,128)
@@ -77,9 +82,7 @@ def run(out,width=64,steps=10,seed=0,resume=False,bf16=False):
         dist.all_reduce(peak,op=dist.ReduceOp.MAX)
         if dist.get_rank()==0:
             result={"config":config,"step":steps,"peak_allocated_bytes":int(peak),"synthetic":True}
-            tmp=out/"latest.tmp"
-            tmp.write_text(json.dumps(result,indent=2))
-            tmp.replace(out/"latest.json")
+            write_json_atomic(result,out/"latest.json")
             print(json.dumps(result))
         dist.barrier()
     finally:

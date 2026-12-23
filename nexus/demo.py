@@ -1,16 +1,19 @@
 """CPU end-to-end fixture: rendered tensors -> latent training -> predictive heads -> bounded proposal.
 Synthetic fixture, not real image/audio/language competence or physical execution.
 """
-import argparse,json
-from dataclasses import asdict,replace
+import argparse
+import json
+from dataclasses import asdict, replace
 from pathlib import Path
+
 import torch
-from .config import Config
-from .multimodal import RawNexus
-from .probability import StochasticWorld,MixtureDynamics
+
 from .cognition import TemporalCognition
-from .runtime import BodyCapability,propose
-from .eval import fit_probe,readout,r2
+from .config import Config
+from .eval import fit_probe, r2, readout
+from .multimodal import RawNexus
+from .probability import MixtureDynamics, StochasticWorld
+from .runtime import BodyCapability, propose
 from .train import atomic_save
 
 

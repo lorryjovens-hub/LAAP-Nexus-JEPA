@@ -1,15 +1,18 @@
 """Train/evaluate a unified transformer on independent synthetic trajectories or feature NPZ.
 External encoders/tokenizers are not bundled; NPZ stores synchronized feature embeddings.
 """
-import argparse,json
-from dataclasses import asdict,replace
+import argparse
+import json
+from dataclasses import asdict
 from pathlib import Path
+
 import torch
-from .transformer import TransformerConfig,PredictiveTransformer,LossBalancer,conformal_radius
-from .data import SyntheticWorld,Trajectories
-from .eval import fit_probe,readout,r2
-from .train import atomic_save,fingerprint
+
+from .data import SyntheticWorld, Trajectories
+from .eval import fit_probe, r2, readout
 from .gradients import pcgrad
+from .train import atomic_save, fingerprint
+from .transformer import LossBalancer, PredictiveTransformer, TransformerConfig, conformal_radius
 
 
 def load_npz(path,c):

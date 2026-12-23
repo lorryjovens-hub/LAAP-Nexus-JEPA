@@ -1,11 +1,17 @@
-import json, random, hashlib, os
+import hashlib
+import json
+import random
 from dataclasses import asdict
 from pathlib import Path
+
 import torch
+
+from .artifacts import atomic_save
 from .data import SyntheticWorld, Trajectories
+from .eval import evaluate
 from .model import Nexus
 from .objectives import compute
-from .eval import evaluate
+
 
 def data_for(c,train_path=None,test_path=None):
     if bool(train_path)!=bool(test_path): raise ValueError("supply both train and test NPZ")
@@ -23,8 +29,6 @@ def fingerprint(ds):
     for x in (*ds.obs,ds.actions,*(() if ds.state is None else (ds.state,))):
         h.update(str((tuple(x.shape),str(x.dtype))).encode()); h.update(x.contiguous().cpu().numpy().tobytes())
     return h.hexdigest()
-def atomic_save(data,path):
-    tmp=path.with_suffix('.tmp'); torch.save(data,tmp); os.replace(tmp,path)
 def run(c,out,resume=None,train_path=None,test_path=None):
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
     torch.manual_seed(c.seed); random.seed(c.seed)

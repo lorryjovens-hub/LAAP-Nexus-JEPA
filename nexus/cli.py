@@ -1,10 +1,14 @@
-import argparse,json
+import argparse
+import json
 from dataclasses import replace
 from pathlib import Path
+
 import torch
+
 from .config import Config
-from .train import run
 from .data import SyntheticWorld
+from .train import run
+
 
 def main():
     p=argparse.ArgumentParser(prog='nexus-jepa');s=p.add_subparsers(dest='command',required=True)

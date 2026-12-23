@@ -1,26 +1,15 @@
 """CPU/CUDA research training; outputs proposals only, never dispatches."""
-import argparse,json
+import argparse
+import json
 from pathlib import Path
-import torch
-from torch import nn
-from torch.nn import functional as F
-from .lctf import fixture,FEATURES,ACTIONS
-from .nano import NexusNano
 
-class LCAD(nn.Module):
-    def __init__(self,width=64):
-        super().__init__()
-        self.nano=NexusNano(width)
-        self.events=nn.Linear(FEATURES,width)
-        self.policy=nn.Linear(width,len(ACTIONS))
-        self.recall=nn.Linear(width,3)
-    def forward(self,x):
-        b,t,_=x.shape
-        z=self.events(x)
-        a=z.new_zeros((b,t,8))
-        times=torch.arange(t,device=z.device,dtype=z.dtype).expand(b,-1)
-        h,balance,budget=self.nano.routed_context(z,a,times,z.new_zeros((b,t,1)))
-        return self.policy(h),self.recall(h),balance,budget
+import torch
+from torch.nn import functional as F
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .lcad import LCAD  # re-exported for backwards-compatible imports
+from .lctf import ACTIONS, fixture
+
 
 @torch.no_grad()
 def evaluate(m,data):
@@ -38,6 +27,9 @@ def evaluate(m,data):
 
 def run(out,steps=200,seed=0,width=64,device="cpu"):
     if steps<1 or width<4 or width%4: raise ValueError("invalid configuration")
+    out=Path(out)
+    ensure_fresh(out,"lcad.pt")
+    ensure_fresh(out,"metrics.json")
     torch.set_num_threads(1);torch.manual_seed(seed)
     m=LCAD(width).to(device)
     train=tuple(x.to(device) for x in fixture(seed+1,512))
@@ -54,15 +46,13 @@ def run(out,steps=200,seed=0,width=64,device="cpu"):
         torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
         opt.step()
     m.eval();after=evaluate(m,test)
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
     path=out/"lcad.pt"
-    if path.exists(): raise FileExistsError(path)
-    torch.save({"model":m.state_dict(),"width":width,"seed":seed,"steps":steps},path)
+    atomic_save({"model":m.state_dict(),"width":width,"seed":seed,"steps":steps},path)
     result={"synthetic":True,"steps":steps,"seed":seed,"width":width,"device":device,
             "parameters":sum(p.numel() for p in m.parameters()),
             "parameters_with_gradient":sum(p.numel() for p in m.parameters() if p.grad is not None),
             "before":before,"after":after}
-    (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

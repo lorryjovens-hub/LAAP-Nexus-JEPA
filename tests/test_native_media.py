@@ -1,5 +1,7 @@
 import torch
-from nexus.native_media import NativeMedia,EventPredictor
+
+from nexus.native_media import EventPredictor, NativeMedia
+
 
 def test_rgb_patches():
     m=NativeMedia()

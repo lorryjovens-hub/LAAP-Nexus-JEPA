@@ -1,12 +1,15 @@
 from dataclasses import replace
-import torch
+
 import pytest
+import torch
+
+from nexus.bridge import VARIANTS, Bridge, loss_for
 from nexus.config import Config
-from nexus.bridge import Bridge, loss_for, VARIANTS
 from nexus.data import SyntheticWorld
-from nexus.probability import MixtureDynamics, StochasticWorld
 from nexus.multimodal import RawNexus
+from nexus.probability import MixtureDynamics, StochasticWorld
 from nexus.runtime import BodyCapability, ExperienceReceipt, propose
+
 
 @pytest.mark.parametrize('kind',VARIANTS)
 def test_bridge(kind):

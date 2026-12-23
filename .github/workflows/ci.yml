@@ -12,6 +12,7 @@ jobs:
           python-version: '3.11'
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e '.[dev]'
+      - run: ruff check nexus tests
       - run: python -m pytest -q
       - run: python -m nexus.cli train --steps 5 --out runs/ci
       - run: python -m nexus.rdo --steps 2 --seeds 0 --worlds 2026 --out runs/rdo-ci
@@ -24,3 +25,12 @@ jobs:
       - run: python -m nexus.v07 --seeds 0 --steps 2 --tasks 2 --budget 30 --out runs/v07-ci
       - run: python -m nexus.v08 --steps 2 --seeds 0 --out runs/v08-ci
       - run: python -m nexus.v09 --seeds 0 --points 32 --out runs/v09-ci
+      - run: python -m nexus.cpc_bench --out runs/cpc-bench-ci --seeds 0
+      - run: python -m nexus.cpc_demo --db runs/cpc-demo-ci/state.db --steps 2
+      - run: python -m nexus.omni_train --out runs/omni-ci --steps 2 --seed 0
+      - run: python -m nexus.unified_train --out runs/unified-ci --steps 2 --seed 0
+      - run: python -m nexus.nano_train --out runs/nano-ci --steps 2 --seed 0
+      - run: python -m nexus.lcad_train --out runs/lcad-ci --steps 2 --seed 0
+      - run: python -m nexus.desktop_train --out runs/desktop-ci --steps 2 --seed 0
+      - run: python -m nexus.scale_train --inventory --width 64
+      - run: python -m nexus.integration_bench --out runs/integration-ci --seeds 0 --steps 2 --width 16 --train-n 8 --eval-n 6 --length 5 --batch-size 4 --horizon 2 --control-n 4

@@ -1,11 +1,13 @@
 """Exact arithmetic search and goal-value learning; not Lean proof verification."""
-from collections import deque
 import hashlib
 import json
+from collections import deque
+
 import torch
 from torch import nn
 from torch.nn import functional as F
-from .potential import project,violations
+
+from .potential import project, violations
 
 ACTIONS = ('inc', 'dec', 'double', 'halve')
 

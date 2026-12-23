@@ -1,8 +1,10 @@
 import copy
+
 import pytest
 import torch
-from nexus.v08 import MemoryWorld,fixture,run
-from nexus.proof_trace import digest,verify_trace
+
+from nexus.proof_trace import digest, verify_trace
+from nexus.v08 import MemoryWorld, fixture, run
 
 
 def test_memory_world_rollout_and_gradients():

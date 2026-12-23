@@ -4,8 +4,10 @@ No pretrained tokenizer or production media ingestion is bundled.
 import torch
 from torch import nn
 from torch.nn import functional as F
+
 from .model import Nexus
 from .objectives import var_cov
+
 
 class RawNexus(nn.Module):
     def __init__(self,c,vocab=512):
@@ -23,8 +25,9 @@ class RawNexus(nn.Module):
         if tokens.dtype!=torch.long or (tokens<0).any() or (tokens>=self.vocab).any(): raise ValueError('invalid tokens')
         if not torch.isfinite(image).all() or not torch.isfinite(audio).all(): raise ValueError('nonfinite media')
         v=self.vision(image.flatten(0,1)).reshape(b,t,-1);a=self.audio(audio.flatten(0,1).unsqueeze(1)).reshape(b,t,-1)
-        mask=tokens.ne(0); l=(self.text(tokens)*mask.unsqueeze(-1)).sum(-2)/mask.sum(-1,keepdim=True).clamp_min(1)
-        return v,a,l
+        mask=tokens.ne(0)
+        text_feat=(self.text(tokens)*mask.unsqueeze(-1)).sum(-2)/mask.sum(-1,keepdim=True).clamp_min(1)
+        return v,a,text_feat
 
     def encode(self,image,audio,tokens,available):
         feats=self.features(image,audio,tokens); views=self.core.encode(feats)
@@ -37,7 +40,7 @@ class RawNexus(nn.Module):
         if actions.shape!=(z.shape[0],z.shape[1]-1,self.core.config.action_dim): raise ValueError('action shape mismatch')
         pred=self.core.step(z[:,:-1],actions)
         total=F.mse_loss(pred,z[:,1:])+.25*F.mse_loss(self.core.rollout(z[:,0],actions),z[:,1:])
-        for i,(h,s,p) in enumerate(views):
+        for i,(h,s,_p) in enumerate(views):
             valid=available[...,i]; h,s=h[valid],s[valid]
             if len(s)<2: raise ValueError('need at least two observations of each modality in training batch')
             total=total+(.5*F.mse_loss(s,z[valid])+.5*var_cov(s)+.15*var_cov(h))/len(views)

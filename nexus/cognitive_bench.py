@@ -1,6 +1,8 @@
 import torch
 from torch.nn import functional as F
-from .cognitive_moe import CognitiveMoE,prediction_surprise
+
+from .cognitive_moe import CognitiveMoE, prediction_surprise
+
 
 def fixture(seed,n):
     g=torch.Generator().manual_seed(seed)

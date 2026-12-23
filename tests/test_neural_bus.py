@@ -1,8 +1,10 @@
 import pytest
 import torch
-from nexus.neural_bus import NeuralBus,CognitiveJoint,state_targets
+
+from nexus.joint_train import data, run, unpack
 from nexus.lctf import fixture
-from nexus.joint_train import data,unpack,run
+from nexus.neural_bus import CognitiveJoint, NeuralBus, state_targets
+
 
 def test_bus_chunk_and_future():
     torch.manual_seed(1)

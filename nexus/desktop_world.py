@@ -1,7 +1,9 @@
 """Isolated abstract desktop; no host OS access."""
-from dataclasses import dataclass,replace
+from dataclasses import dataclass, replace
 from enum import IntEnum
+
 import torch
+
 
 class Action(IntEnum):
     WAIT=0

@@ -1,5 +1,8 @@
 """Read-only candidate manifest for a MUG-style pinned catalogue; no proof promotion."""
-import argparse,hashlib,json,re
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 
 RULES={

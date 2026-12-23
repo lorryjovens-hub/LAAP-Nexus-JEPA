@@ -2,8 +2,10 @@
 Synthetic states are evaluation labels only, never training inputs.
 """
 from dataclasses import dataclass
+
 import numpy as np
 import torch
+
 
 @dataclass
 class Trajectories:
@@ -34,7 +36,8 @@ class Trajectories:
         with np.load(path,allow_pickle=False) as f:
             keys=sorted((k for k in f.files if k.startswith("obs_")),key=lambda k:int(k[4:]))
             if keys!=[f"obs_{i}" for i in range(len(keys))]: raise ValueError("noncontiguous views")
-            get=lambda k:torch.from_numpy(np.asarray(f[k],dtype=np.float32))
+            def get(k):
+                return torch.from_numpy(np.asarray(f[k],dtype=np.float32))
             return cls(tuple(get(k) for k in keys),get("actions"),get("state") if "state" in f else None).validate()
 
 class SyntheticWorld:

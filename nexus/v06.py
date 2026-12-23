@@ -1,9 +1,13 @@
 """V0.6 synthetic memory and goal-value studies."""
-import argparse,json
+import argparse
+import json
 from pathlib import Path
+
 import torch
+
 from .memory import experiment as memory
 from .science import experiment as science
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',required=True);p.add_argument('--seeds',nargs='+',type=int,default=[0,1,2]);p.add_argument('--memory-steps',type=int,default=200);p.add_argument('--value-steps',type=int,default=400);p.add_argument('--budget',type=int,default=24);a=p.parse_args()

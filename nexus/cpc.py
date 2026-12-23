@@ -1,21 +1,25 @@
 """CPC event journal: replayable cognition, never a device executor."""
-from contextlib import closing
-from dataclasses import dataclass, field
+from __future__ import annotations
+
 import json
 import math
 import sqlite3
+from contextlib import closing
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
 
 class Conflict(RuntimeError):
     """Revision, event identity or lifecycle conflict."""
 
 
-def _identity(value):
+def _identity(value: Any) -> None:
     if not isinstance(value, str) or not value.strip() or len(value) > 256:
         raise ValueError("invalid identity")
 
 
-def _vector(value):
+def _vector(value: Any) -> None:
     if not isinstance(value, list) or not 1 <= len(value) <= 4096:
         raise ValueError("invalid vector")
     if any(type(v) not in (int, float) or not math.isfinite(v) for v in value):
@@ -24,13 +28,16 @@ def _vector(value):
 
 @dataclass
 class State:
+    """Projected journal state: revision, latest per-body observations and proposals."""
+
     revision: int = 0
-    bodies: dict = field(default_factory=dict)
-    proposals: dict = field(default_factory=dict)
+    bodies: dict[str, dict[str, Any]] = field(default_factory=dict)
+    proposals: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
-def reduce_event(state, seq, event_id, kind, body, data):
-    """Project an event without external I/O; callers must serialize writers."""
+def reduce_event(state: State, seq: int, event_id: str, kind: str, body: str,
+                 data: dict[str, Any]) -> State:
+    """Project one event onto ``state`` without external I/O; callers serialize writers."""
     if seq != state.revision + 1:
         raise Conflict("noncontiguous revision")
     _identity(event_id)
@@ -87,7 +94,7 @@ class Journal:
     does not authorize execution. Reopening/replay never dispatches actions.
     """
 
-    def __init__(self, path, agent_id):
+    def __init__(self, path: str | Path, agent_id: str) -> None:
         _identity(agent_id)
         if str(path) == ":memory:":
             raise ValueError("persistent path required")
@@ -100,10 +107,10 @@ class Journal:
                 PRIMARY KEY(agent, seq), UNIQUE(agent, event_id))""")
             db.commit()
 
-    def _connect(self):
+    def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path, timeout=5)
 
-    def _project(self, db):
+    def _project(self, db: sqlite3.Connection) -> State:
         state = State()
         for seq, event_id, kind, body, payload in db.execute(
             """SELECT seq,event_id,kind,body,payload FROM cpc_events
@@ -112,11 +119,14 @@ class Journal:
             reduce_event(state, seq, event_id, kind, body, json.loads(payload))
         return state
 
-    def state(self):
+    def state(self) -> State:
+        """Replay the journal and return the current projection."""
         with closing(self._connect()) as db:
             return self._project(db)
 
-    def append(self, event_id, kind, body, data, *, expected_revision):
+    def append(self, event_id: str, kind: str, body: str, data: Any, *,
+               expected_revision: int) -> int:
+        """Append one event, returning its revision; identical retries are idempotent."""
         _identity(event_id)
         _identity(body)
         if type(expected_revision) is not int or expected_revision < 0:

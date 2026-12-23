@@ -1,8 +1,11 @@
-from fractions import Fraction
 import math
+from fractions import Fraction
+
 import pytest
-from nexus.math_world import Equation,Op,step,solve,verify,paired
+
 from nexus.math_train import train
+from nexus.math_world import Equation, Op, paired, solve, step, verify
+
 
 def test_invariants():
     for s in (Equation(2,3,5,7),Equation(0,1,0,1),Equation(0,1,0,2)):

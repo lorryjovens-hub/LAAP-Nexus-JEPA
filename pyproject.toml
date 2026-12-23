@@ -3,12 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "laap-nexus-jepa"
-version = "0.9.0"
+version = "0.23.0"
 description = "Research baseline for action-conditioned multimodal latent dynamics"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2,<3", "numpy>=1.24,<3"]
 [project.optional-dependencies]
-dev = ["pytest>=7,<10"]
+dev = ["pytest>=7,<10", "ruff>=0.6,<1"]
 train = ["accelerate>=1.0,<2"]
 [project.scripts]
 nexus-jepa = "nexus.cli:main"
@@ -16,3 +16,13 @@ nexus-jepa = "nexus.cli:main"
 include = ["nexus*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+# Compound one-liners are legacy style kept for now outside the core contract
+# modules; new/edited code should use multi-line statements.
+ignore = ["E701", "E702", "B905"]

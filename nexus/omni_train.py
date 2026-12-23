@@ -2,7 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+
 import torch
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
 from .omni_cpc import OmniCPC
 
 
@@ -52,7 +55,9 @@ def run(out,steps=150,seed=0,device="cpu"):
     if steps<1:
         raise ValueError("positive steps required")
     torch.set_num_threads(1)
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    out=Path(out)
+    ensure_fresh(out,"metrics.json")
+    ensure_fresh(out,"model.pt")
     train=fixture(seed+101,256);test=fixture(seed+201,128)
     test=(tuple(x.to(device) for x in test[0]),test[1].to(device),test[2].to(device))
     rows=[]
@@ -83,13 +88,9 @@ def run(out,steps=150,seed=0,device="cpu"):
         rows.append(dict(seed=seed,history=history,conditioned=conditioned,
                          steps=steps,synthetic=True,**metrics))
         if history and conditioned:
-            tmp=out/"model.tmp"
-            torch.save({"model":m.state_dict(),"width":m.width,"vocab":m.vocab,
-                        "history":history,"conditioned":conditioned},tmp)
-            tmp.replace(out/"model.pt")
-    tmp=out/"metrics.tmp"
-    tmp.write_text(json.dumps(rows,indent=2,allow_nan=False))
-    tmp.replace(out/"metrics.json")
+            atomic_save({"model":m.state_dict(),"width":m.width,"vocab":m.vocab,
+                         "history":history,"conditioned":conditioned},out/"model.pt")
+    write_json_atomic(rows,out/"metrics.json")
     return rows
 
 

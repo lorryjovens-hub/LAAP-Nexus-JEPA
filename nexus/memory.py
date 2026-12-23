@@ -3,6 +3,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+
 class CognitiveMemory(nn.Module):
     def __init__(self,obs=3,width=24,persistent=True):
         super().__init__();self.width=width;self.persistent=persistent;self.cell=nn.GRUCell(obs,width);self.readout=nn.Linear(width,2)

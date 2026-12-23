@@ -1,8 +1,13 @@
 """Synthetic RGB/PCM trajectory training, with held-out episodes."""
-import argparse,json
+import argparse
+import json
 from pathlib import Path
+
 import torch
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
 from .unified_predictor import UnifiedPredictor
+
 
 def fixture(seed,n=64,t=9):
     g=torch.Generator().manual_seed(seed)
@@ -24,6 +29,9 @@ def fixture(seed,n=64,t=9):
 
 def run(out,steps=100,seed=0):
     if steps<1: raise ValueError("positive steps required")
+    out=Path(out)
+    ensure_fresh(out,"metrics.json")
+    ensure_fresh(out,"model.pt")
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     m=UnifiedPredictor()
@@ -40,10 +48,9 @@ def run(out,steps=100,seed=0):
     m.eval()
     with torch.no_grad():
         metrics={k:float(v) for k,v in m.losses(*test).items()}
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    torch.save(m.state_dict(),out/"model.pt")
+    atomic_save(m.state_dict(),out/"model.pt")
     result=dict(metrics,steps=steps,seed=seed,synthetic=True)
-    (out/"metrics.json").write_text(json.dumps(result,indent=2,allow_nan=False))
+    write_json_atomic(result,out/"metrics.json")
     return result
 
 if __name__=="__main__":

@@ -4,13 +4,16 @@ import json
 import math
 from dataclasses import replace
 from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+from .bridge import fit
 from .config import Config
 from .data import SyntheticWorld, Trajectories
-from .bridge import fit
 from .eval import fit_probe, readout
+
 
 class MixtureDynamics(nn.Module):
     def __init__(self, latent, action, hidden=64, components=2):

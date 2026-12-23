@@ -1,8 +1,13 @@
-import argparse,json
+import argparse
+import json
 from pathlib import Path
+
 import torch
-from .desktop_world import fixture,Desktop,Action,step,observe
+
+from .artifacts import atomic_save, ensure_fresh, write_json_atomic
+from .desktop_world import Action, Desktop, fixture, observe, step
 from .unified_predictor import UnifiedPredictor
+
 
 @torch.no_grad()
 def paired_eval(m):
@@ -27,14 +32,17 @@ def paired_eval(m):
 
 def run(out,steps=100,seed=0):
     if steps<1: raise ValueError("positive steps required")
+    out=Path(out)
+    ensure_fresh(out,"metrics.json")
+    ensure_fresh(out,"model.pt")
     torch.set_num_threads(1);torch.manual_seed(seed)
     m=UnifiedPredictor()
     opt=torch.optim.AdamW(p for p in m.parameters() if p.requires_grad)
     train=fixture(seed+1,128);test=fixture(seed+2,64)
     for _ in range(steps):
         ids=torch.randint(128,(8,))
-        l=m.losses(*(x[ids] for x in train))
-        loss=l["latent"]+l["sensor"]+.1*l["variance"]
+        parts=m.losses(*(x[ids] for x in train))
+        loss=parts["latent"]+parts["sensor"]+.1*parts["variance"]
         if not torch.isfinite(loss): raise FloatingPointError("nonfinite loss")
         opt.zero_grad();loss.backward()
         torch.nn.utils.clip_grad_norm_(m.parameters(),5,error_if_nonfinite=True)
@@ -43,10 +51,9 @@ def run(out,steps=100,seed=0):
     with torch.no_grad():
         metrics={k:float(v) for k,v in m.losses(*test).items()}
         metrics.update(paired_eval(m))
-    out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    torch.save(m.state_dict(),out/"model.pt")
+    atomic_save(m.state_dict(),out/"model.pt")
     metrics.update(seed=seed,steps=steps,simulated=True)
-    (out/"metrics.json").write_text(json.dumps(metrics,indent=2,allow_nan=False))
+    write_json_atomic(metrics,out/"metrics.json")
     return metrics
 
 if __name__=="__main__":

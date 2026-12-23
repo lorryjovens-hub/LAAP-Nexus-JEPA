@@ -1,6 +1,8 @@
 import torch
-from nexus.body_world import BodyNexus,fixture
+
 from nexus.body_train import run
+from nexus.body_world import BodyNexus, fixture
+
 
 def test_isolation():
     m=BodyNexus(32)
